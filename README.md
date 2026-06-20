@@ -1,41 +1,87 @@
-# UTS DevOps - Analisis Nilai Sederhana
+## UAS - Infrastructure as Code (Terraform & Ansible)
 
-## Deskripsi Proyek
+### File Tambahan UAS
 
-Aplikasi ini merupakan program sederhana berbasis Python yang digunakan untuk melakukan analisis data berupa penjumlahan nilai. Data nilai diambil dari environment variable, kemudian diproses menggunakan library pandas, dan hasilnya disimpan dalam file CSV.
+Pada tahap UAS, proyek ini ditambahkan komponen Infrastructure as Code (IaC) menggunakan Terraform dan Ansible.
 
-## Arsitektur Sistem
+File yang ditambahkan:
 
-Aplikasi ini menggunakan Docker sebagai containerization dengan base image `python:3.9-slim` karena ringan, cepat, dan efisien untuk menjalankan aplikasi Python sederhana.
+* `main.tf`
+* `inventory.ini`
+* `playbook.yml`
 
-Sistem terdiri dari dua service, yaitu:
+### Menjalankan Terraform
 
-* **app**: menjalankan script Python (uts.py) untuk memproses data
-* **db**: database PostgreSQL yang disiapkan sebagai bagian dari arsitektur (meskipun pada implementasi sederhana ini belum digunakan secara langsung)
+Terraform digunakan untuk membuat container Ubuntu bernama `server_uas_analitik`.
 
-Komunikasi antar container terjadi melalui Docker network, di mana setiap service dapat saling terhubung menggunakan nama servicenya (misalnya `db`).
+Inisialisasi Terraform:
 
-## Cara Menjalankan (How to Run)
+```bash
+terraform init
+```
 
-1. Clone repository:
+Jalankan provisioning container:
 
-   ```
-   git clone <link-repo-anda>
-   cd uts-devops
-   ```
+```bash
+terraform apply
+```
 
-2. Jalankan aplikasi dengan Docker Compose:
+Ketik:
 
-   ```
-   docker-compose up --build
-   ```
+```bash
+yes
+```
 
-3. Setelah berhasil, hasil akan tersimpan di:
+saat diminta konfirmasi.
 
-   ```
-   output/hasil.csv
-   ```
+Untuk memastikan container berhasil dibuat:
 
-## CI/CD
+```bash
+docker ps
+```
 
-Proyek ini menggunakan GitHub Actions untuk melakukan proses Continuous Integration berupa pengecekan kualitas kode (linting) menggunakan flake8 setiap kali terjadi push ke repository.
+Pastikan terdapat container dengan nama:
+
+```text
+server_uas_analitik
+```
+
+### Menjalankan Ansible
+
+Setelah container berhasil dibuat, jalankan otomatisasi instalasi environment Data Science menggunakan Ansible:
+
+```bash
+ansible-playbook -i inventory.ini playbook.yml
+```
+
+Playbook akan melakukan:
+
+1. Update repository Ubuntu.
+2. Install `python3`.
+3. Install `python3-pip`.
+4. Install library yang terdapat pada `requirements.txt` menggunakan modul pip.
+5. Menambahkan argumen `--break-system-packages` untuk mengatasi proteksi PEP 668.
+
+### Hasil Eksekusi
+
+Jika berhasil, terminal akan menampilkan hasil seperti berikut:
+
+```text
+PLAY RECAP ****************************************************************
+
+server_uas_analitik :
+ok=3
+changed=3
+unreachable=0
+failed=0
+```
+
+### Bukti Implementasi
+
+Tambahkan screenshot bagian **PLAY RECAP** yang menunjukkan:
+
+```text
+failed=0
+```
+
+sebagai bukti bahwa seluruh proses provisioning dan konfigurasi berhasil dijalankan.
